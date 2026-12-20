@@ -113,37 +113,55 @@
 
     {{-- EVENTS --}}
     <form wire:submit="saveEvents" class="{{ $tab === 'events' ? 'space-y-4' : 'hidden' }}">
+        <p class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
+            <i class="fa-solid fa-circle-info mr-1"></i>
+            {{ __('Caps are counted in SMS credits (one credit = one 160-character segment). A cap of 0 means unlimited; the smaller of the global and event caps applies.') }}
+        </p>
         @php($grouped = collect($events)->groupBy('group'))
         @foreach ($grouped as $group => $items)
-            <div class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <div wire:key="sms-group-{{ $group }}" class="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div class="border-b border-gray-100 px-5 py-3 dark:border-gray-700/60">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ $group }}</h3>
                 </div>
                 <div class="divide-y divide-gray-100 dark:divide-gray-700/60">
-                    @foreach ($items as $key => $meta)
-                        <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="min-w-0">
-                                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $meta['label'] }}</p>
+                    @foreach ($items as $meta)
+                        <div wire:key="sms-event-{{ $meta['key'] }}" class="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ $meta['label'] }}</p>
+                                    <span class="rounded-full bg-gray-100 px-2 py-0.5 text-3xs font-semibold uppercase tracking-wide text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                        {{ $meta['audience'] === 'broadcast' ? __('Broadcast') : __('Direct') }}
+                                    </span>
+                                    <span class="rounded-full bg-purple-50 px-2 py-0.5 text-3xs font-semibold text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
+                                        {{ $meta['segments'] }} {{ __('credit(s)/recipient') }}
+                                    </span>
+                                </div>
                                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                                    {{ $meta['audience'] === 'broadcast' ? __('Broadcast: active students only') : __('Direct recipient') }}
-                                    · {{ $meta['segments'] }} {{ __('credit(s)/recipient') }}
-                                    · {{ __('today') }}: {{ $meta['used'] }}
+                                    {{ $meta['audience'] === 'broadcast' ? __('Active students only') : __('Sent to the specific recipient') }}
+                                    · {{ __(':n credit(s) used today', ['n' => $meta['used']]) }}
                                 </p>
                                 @if ($meta['audience'] === 'broadcast')
-                                    <p class="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                                    <p class="text-xs text-amber-700 dark:text-amber-400">
                                         <i class="fa-solid fa-triangle-exclamation mr-1"></i>{{ __('Large audiences consume many credits. Make sure your mNotify bundle is well loaded before enabling.') }}
                                     </p>
                                 @endif
                             </div>
-                            <div class="flex shrink-0 items-center gap-3">
-                                <div class="w-28">
-                                    <x-text-input wire:model="eventCaps.{{ $key }}" type="number" min="0" class="block w-full text-xs" />
-                                    <p class="mt-1 text-3xs text-gray-400">{{ __('daily cap (0 = ∞)') }}</p>
+
+                            <div class="flex shrink-0 items-center gap-6">
+                                <div class="w-32">
+                                    <label for="cap-{{ $meta['key'] }}" class="block text-3xs font-bold uppercase tracking-wider text-gray-400">{{ __('Daily cap') }}</label>
+                                    <div class="mt-1 flex items-center gap-1.5">
+                                        <x-text-input wire:model="eventCaps.{{ $meta['key'] }}" id="cap-{{ $meta['key'] }}" type="number" min="0" class="block w-20 text-xs" />
+                                        <span class="text-3xs text-gray-400">{{ __('credits') }}</span>
+                                    </div>
                                 </div>
-                                <label class="relative inline-flex cursor-pointer items-center">
-                                    <input type="checkbox" wire:model="eventEnabled.{{ $key }}" class="peer sr-only">
-                                    <div class="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-purple-600 peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700"></div>
-                                </label>
+                                <div class="flex flex-col items-center">
+                                    <span class="text-3xs font-bold uppercase tracking-wider text-gray-400">{{ __('Send SMS') }}</span>
+                                    <label class="relative mt-1.5 inline-flex cursor-pointer items-center">
+                                        <input type="checkbox" wire:model="eventEnabled.{{ $meta['key'] }}" class="peer sr-only">
+                                        <div class="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-purple-600 peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700"></div>
+                                    </label>
+                                </div>
                             </div>
                         </div>
                     @endforeach

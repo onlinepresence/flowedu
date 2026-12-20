@@ -42,6 +42,21 @@ class SmsAndImportPagesTest extends TestCase
             ->assertDispatched('close-modal');
     }
 
+    public function test_event_toggles_bind_to_their_own_event_not_a_shared_position(): void
+    {
+        $owner = $this->actingOwnerAdmin();
+
+        Livewire::actingAs($owner)
+            ->test(SmsSettingsPage::class)
+            ->set('tab', 'events')
+            ->assertSeeHtml('wire:model="eventEnabled.admission_approved"')
+            ->assertSeeHtml('wire:model="eventEnabled.import_credentials"')
+            ->assertSeeHtml('wire:model="eventCaps.admission_approved"')
+            ->assertSeeHtml('wire:model="eventCaps.import_credentials"')
+            ->assertDontSeeHtml('wire:model="eventEnabled.0"')
+            ->assertDontSeeHtml('wire:model="eventCaps.0"');
+    }
+
     public function test_owner_can_open_student_import_page(): void
     {
         $owner = $this->actingOwnerAdmin();
