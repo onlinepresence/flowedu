@@ -7,6 +7,8 @@ namespace App\Actions\Students;
 use App\Jobs\SendCollegeNotificationMailJob;
 use App\Models\School;
 use App\Models\Student;
+use App\Services\Sms\SmsNotifier;
+use App\Services\Sms\SmsRecipients;
 
 final class NotifyStudentAdmissionDecisionAction
 {
@@ -17,6 +19,8 @@ final class NotifyStudentAdmissionDecisionAction
             __('Admission application approved - :school', ['school' => $this->schoolName()]),
             'emails.student-admission-approved',
         );
+
+        $this->sendSms($student, 'admission_approved', ['status' => __('approved')]);
     }
 
     public function rejected(Student $student, string $reason): void
@@ -26,6 +30,20 @@ final class NotifyStudentAdmissionDecisionAction
             __('Admission application update - :school', ['school' => $this->schoolName()]),
             'emails.student-admission-rejected',
             ['rejectionReason' => $reason],
+        );
+
+        $this->sendSms($student, 'admission_rejected', ['status' => __('rejected')]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function sendSms(Student $student, string $event, array $data): void
+    {
+        app(SmsNotifier::class)->sendMany(
+            $event,
+            SmsRecipients::forStudent($student),
+            $data
         );
     }
 

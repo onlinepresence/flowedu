@@ -4,55 +4,71 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin\Memos;
 
-use App\Models\Admin;
 use App\Models\Department;
 use App\Models\Faculty;
 use App\Models\Memo;
 use App\Models\MemoAttachment;
+use App\Models\MemoReadReceipt;
 use App\Models\MemoTracking;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserRole;
 use App\Notifications\CollegeNotification;
+use App\Services\Sms\SmsNotifier;
+use App\Services\Sms\SmsRecipients;
 use App\Support\CollegeFlash;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\Attributes\On;
 
 class MemoIndexPage extends Component
 {
     use WithFileUploads;
 
     public string $activeTab = 'inbox'; // inbox, outbox, pending, drafts
+
     public string $search = '';
+
     public string $confidentiality = 'all'; // all, public, internal, confidential
 
     // Create Form state
     public bool $showCreateModal = false;
+
     public string $title = '';
+
     public string $content = '';
+
     public string $confidentiality_level = 'internal';
+
     public string $recipient_type = 'department'; // user, department, faculty, role
+
     public ?string $recipient_entity_id = null;
+
     public ?string $recipient_role_id = null;
+
     public ?string $signing_user_id = null; // Left for legacy compatibility
-    
+
     // Multi-signatory state
     public array $selected_signatories = [];
+
     public bool $self_sign = false;
+
     public bool $route_sequentially = false;
-    
+
     // CC recipients state
     public array $cc_users = [];
+
     public array $cc_departments = [];
+
     public array $cc_roles = [];
-    
+
     // Search fields
     public string $signatory_search = '';
+
     public string $cc_search = '';
-    
+
     /** @var array */
     public $attachments = []; // file uploads
 
@@ -105,14 +121,14 @@ class MemoIndexPage extends Component
     public function addSignatory(int $userId): void
     {
         $memos_multiple_signatories = filter_var(
-            \App\Models\Setting::query()->where('setting_key', 'system_preferences.memos_multiple_signatories')->value('setting_value') ?? false,
+            Setting::query()->where('setting_key', 'system_preferences.memos_multiple_signatories')->value('setting_value') ?? false,
             FILTER_VALIDATE_BOOLEAN
         );
 
-        if (!$memos_multiple_signatories) {
+        if (! $memos_multiple_signatories) {
             $this->selected_signatories = [$userId];
         } else {
-            if (!in_array($userId, $this->selected_signatories)) {
+            if (! in_array($userId, $this->selected_signatories)) {
                 $this->selected_signatories[] = $userId;
             }
         }
@@ -126,7 +142,7 @@ class MemoIndexPage extends Component
 
     public function addCcUser(int $userId): void
     {
-        if (!in_array($userId, $this->cc_users)) {
+        if (! in_array($userId, $this->cc_users)) {
             $this->cc_users[] = $userId;
         }
         $this->cc_search = '';
@@ -144,11 +160,11 @@ class MemoIndexPage extends Component
         }
 
         $memos_require_signature = filter_var(
-            \App\Models\Setting::query()->where('setting_key', 'system_preferences.memos_require_signature')->value('setting_value') ?? false,
+            Setting::query()->where('setting_key', 'system_preferences.memos_require_signature')->value('setting_value') ?? false,
             FILTER_VALIDATE_BOOLEAN
         );
         $memos_multiple_signatories = filter_var(
-            \App\Models\Setting::query()->where('setting_key', 'system_preferences.memos_multiple_signatories')->value('setting_value') ?? false,
+            Setting::query()->where('setting_key', 'system_preferences.memos_multiple_signatories')->value('setting_value') ?? false,
             FILTER_VALIDATE_BOOLEAN
         );
 
@@ -170,7 +186,7 @@ class MemoIndexPage extends Component
         ];
 
         if ($submitType !== 'draft') {
-            if ($memos_require_signature && !$this->self_sign) {
+            if ($memos_require_signature && ! $this->self_sign) {
                 $rules['selected_signatories'] = ['required', 'array', 'min:1'];
             } else {
                 $rules['selected_signatories'] = ['nullable', 'array'];
@@ -182,8 +198,9 @@ class MemoIndexPage extends Component
 
         $user = auth()->user();
 
-        if ($submitType !== 'draft' && !$memos_multiple_signatories && count(array_filter($this->selected_signatories)) > 1) {
+        if ($submitType !== 'draft' && ! $memos_multiple_signatories && count(array_filter($this->selected_signatories)) > 1) {
             $this->addError('selected_signatories', __('Only one signatory is allowed.'));
+
             return;
         }
 
@@ -215,10 +232,10 @@ class MemoIndexPage extends Component
             }
             $signatories = array_unique(array_filter($signatories));
 
-            if (!empty($signatories)) {
+            if (! empty($signatories)) {
                 $allSigned = true;
                 foreach ($signatories as $sId) {
-                    if ((int)$sId !== (int)$user->id) {
+                    if ((int) $sId !== (int) $user->id) {
                         $allSigned = false;
                     }
                 }
@@ -227,10 +244,10 @@ class MemoIndexPage extends Component
         }
 
         $firstPendingSignatoryId = null;
-        if (!empty($signatories)) {
+        if (! empty($signatories)) {
             foreach ($signatories as $sId) {
-                $isSelf = (int)$sId === (int)$user->id && $this->self_sign;
-                if (!$isSelf) {
+                $isSelf = (int) $sId === (int) $user->id && $this->self_sign;
+                if (! $isSelf) {
                     $firstPendingSignatoryId = $sId;
                     break;
                 }
@@ -271,10 +288,10 @@ class MemoIndexPage extends Component
             ]);
 
             // Create pivot signatory records
-            if ($status !== 'draft' && !empty($signatories)) {
+            if ($status !== 'draft' && ! empty($signatories)) {
                 $step = 1;
                 foreach ($signatories as $sId) {
-                    $isSelf = (int)$sId === (int)$user->id;
+                    $isSelf = (int) $sId === (int) $user->id;
                     $memo->signatories()->create([
                         'user_id' => $sId,
                         'step_number' => $step++,
@@ -298,14 +315,14 @@ class MemoIndexPage extends Component
             if ($status === 'sent') {
                 $recipients = $memo->resolveTargetRecipients();
                 foreach ($recipients as $recipient) {
-                    \App\Models\MemoReadReceipt::query()->firstOrCreate([
+                    MemoReadReceipt::query()->firstOrCreate([
                         'memo_id' => $memo->id,
                         'user_id' => $recipient->id,
                     ]);
                 }
                 $ccRecipients = $memo->resolveCCRecipients();
                 foreach ($ccRecipients as $ccUser) {
-                    \App\Models\MemoReadReceipt::query()->firstOrCreate([
+                    MemoReadReceipt::query()->firstOrCreate([
                         'memo_id' => $memo->id,
                         'user_id' => $ccUser->id,
                     ]);
@@ -329,7 +346,7 @@ class MemoIndexPage extends Component
             // Send Notifications
             if ($status === 'pending_signature') {
                 foreach ($signatories as $sId) {
-                    if ((int)$sId !== (int)$user->id) {
+                    if ((int) $sId !== (int) $user->id) {
                         $reviewer = User::query()->find($sId);
                         if ($reviewer) {
                             $reviewer->notify(new CollegeNotification(
@@ -337,6 +354,11 @@ class MemoIndexPage extends Component
                                 "{$user->name} has requested your signature on: '{$memo->title}'",
                                 route('admin.memos.show', $memo->id)
                             ));
+                            app(SmsNotifier::class)->send(
+                                'memo_routed',
+                                SmsRecipients::forUser($reviewer),
+                                ['url' => route('admin.memos.show', $memo->id)]
+                            );
                         }
                     }
                 }
@@ -353,7 +375,7 @@ class MemoIndexPage extends Component
     private function notifyRecipients(Memo $memo): void
     {
         $senderName = $memo->sender_name;
-        $title = 'New Memo: ' . $memo->title;
+        $title = 'New Memo: '.$memo->title;
         $message = "You have received a new memo from {$senderName}.";
         $url = route('admin.memos.show', $memo->id);
 
@@ -361,31 +383,35 @@ class MemoIndexPage extends Component
             $recipient = User::query()->find($memo->recipient_entity_id);
             if ($recipient) {
                 $recipient->notify(new CollegeNotification($title, $message, $url));
+                app(SmsNotifier::class)->send('memo_routed', SmsRecipients::forUser($recipient), ['url' => $url]);
             }
         } elseif ($memo->recipient_type === 'department' && $memo->recipient_entity_id) {
             // Find all active admins/staff/teachers in this department
             $users = User::query()->where('active', true)
                 ->where(function ($q) use ($memo) {
-                    $q->whereHas('admin', fn($a) => $a->where('department_id', $memo->recipient_entity_id))
-                      ->orWhereHas('teacher', fn($t) => $t->where('department_id', $memo->recipient_entity_id));
+                    $q->whereHas('admin', fn ($a) => $a->where('department_id', $memo->recipient_entity_id))
+                        ->orWhereHas('teacher', fn ($t) => $t->where('department_id', $memo->recipient_entity_id));
                 })->get();
             foreach ($users as $u) {
                 $u->notify(new CollegeNotification($title, $message, $url));
+                app(SmsNotifier::class)->send('memo_routed', SmsRecipients::forUser($u), ['url' => $url]);
             }
         } elseif ($memo->recipient_type === 'faculty' && $memo->recipient_entity_id) {
             $users = User::query()->where('active', true)
                 ->where(function ($q) use ($memo) {
-                    $q->whereHas('admin', fn($a) => $a->where('faculty_id', $memo->recipient_entity_id));
+                    $q->whereHas('admin', fn ($a) => $a->where('faculty_id', $memo->recipient_entity_id));
                 })->get();
             foreach ($users as $u) {
                 $u->notify(new CollegeNotification($title, $message, $url));
+                app(SmsNotifier::class)->send('memo_routed', SmsRecipients::forUser($u), ['url' => $url]);
             }
         } elseif ($memo->recipient_type === 'role' && $memo->recipient_role_id) {
             $users = User::query()->where('active', true)
-                ->whereHas('admin', fn($a) => $a->where('type', $memo->recipient_role_id))
+                ->whereHas('admin', fn ($a) => $a->where('type', $memo->recipient_role_id))
                 ->get();
             foreach ($users as $u) {
                 $u->notify(new CollegeNotification($title, $message, $url));
+                app(SmsNotifier::class)->send('memo_routed', SmsRecipients::forUser($u), ['url' => $url]);
             }
         }
     }
@@ -396,11 +422,11 @@ class MemoIndexPage extends Component
 
         // Fetch preferences
         $memos_require_signature = filter_var(
-            \App\Models\Setting::query()->where('setting_key', 'system_preferences.memos_require_signature')->value('setting_value') ?? false,
+            Setting::query()->where('setting_key', 'system_preferences.memos_require_signature')->value('setting_value') ?? false,
             FILTER_VALIDATE_BOOLEAN
         );
         $memos_multiple_signatories = filter_var(
-            \App\Models\Setting::query()->where('setting_key', 'system_preferences.memos_multiple_signatories')->value('setting_value') ?? false,
+            Setting::query()->where('setting_key', 'system_preferences.memos_multiple_signatories')->value('setting_value') ?? false,
             FILTER_VALIDATE_BOOLEAN
         );
 
@@ -409,8 +435,8 @@ class MemoIndexPage extends Component
 
         if ($this->search !== '') {
             $query->where(function ($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('content', 'like', '%' . $this->search . '%');
+                $q->where('title', 'like', '%'.$this->search.'%')
+                    ->orWhere('content', 'like', '%'.$this->search.'%');
             });
         }
 
@@ -421,7 +447,7 @@ class MemoIndexPage extends Component
         switch ($this->activeTab) {
             case 'inbox':
                 $query->whereIn('status', ['sent', 'archived']);
-                if (!$user->isAdminOwner() && $user->adminRoleSlug() !== 'system_admin' && !$user->hasAdminPermission('view_all_memos')) {
+                if (! $user->isAdminOwner() && $user->adminRoleSlug() !== 'system_admin' && ! $user->hasAdminPermission('view_all_memos')) {
                     $query->whereHas('readReceipts', function ($q) use ($user) {
                         $q->where('user_id', $user->id);
                     });
@@ -435,12 +461,12 @@ class MemoIndexPage extends Component
                 $query->where('status', 'pending_signature')
                     ->where(function ($q) use ($user) {
                         $q->where('signing_user_id', $user->id)
-                          ->orWhere(function ($sq) use ($user) {
-                              $sq->where('route_sequentially', false)
-                                 ->whereHas('signatories', function ($ssq) use ($user) {
-                                     $ssq->where('user_id', $user->id)->where('status', 'pending');
-                                 });
-                          });
+                            ->orWhere(function ($sq) use ($user) {
+                                $sq->where('route_sequentially', false)
+                                    ->whereHas('signatories', function ($ssq) use ($user) {
+                                        $ssq->where('user_id', $user->id)->where('status', 'pending');
+                                    });
+                            });
                     });
                 break;
             case 'drafts':
@@ -452,13 +478,13 @@ class MemoIndexPage extends Component
         $allMemos = $query->get();
 
         // Filter memos by permission logic (canBeViewedBy)
-        $memos = $allMemos->filter(fn($memo) => $memo->canBeViewedBy($user));
+        $memos = $allMemos->filter(fn ($memo) => $memo->canBeViewedBy($user));
 
         // Options for recipient dropdowns
         $departments = Department::query()->orderBy('name')->get();
         $faculties = Faculty::query()->orderBy('name')->get();
         $roles = UserRole::query()->orderBy('display_name')->get();
-        
+
         // Users for direct recipient or signature routing (admins/staff)
         $users = User::query()
             ->where('active', true)

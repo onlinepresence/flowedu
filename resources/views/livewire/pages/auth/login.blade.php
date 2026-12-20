@@ -20,6 +20,12 @@ new #[Layout('layouts.guest')] class extends Component
         if ($allowReg === '0') {
             $this->allowSelfRegistration = false;
         }
+
+        // Admissions closed by the school: no register button either.
+        $school = \App\Models\School::current();
+        if ($school !== null && ! $school->is_admit) {
+            $this->allowSelfRegistration = false;
+        }
     }
 
     /**

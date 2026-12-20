@@ -92,13 +92,11 @@
                     </div>
                 </div>
                 <div class="shrink-0">
-                    <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        title="{{ __('Not implemented yet — import will be available in a future update.') }}"
-                        class="inline-flex w-full cursor-not-allowed justify-center rounded-md border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-500 opacity-70 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400 sm:w-auto"
-                    >{{ __('Import Students') }}</button>
+                    <a
+                        href="{{ route('admin.students.import') }}"
+                        wire:navigate
+                        class="inline-flex w-full justify-center rounded-md border border-purple-200 bg-purple-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-purple-500 dark:border-purple-900/50 sm:w-auto"
+                    ><i class="fa-solid fa-file-import mr-2"></i>{{ __('Import Students') }}</a>
                 </div>
             </div>
         </div>

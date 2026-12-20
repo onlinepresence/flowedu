@@ -72,7 +72,6 @@ class StudentIndexPageTest extends TestCase
         Livewire::actingAs($admin)
             ->test(StudentIndex::class)
             ->assertSee('Import Students')
-            ->assertSeeHtml('aria-disabled="true"')
             ->assertSee('IDX100')
             ->assertSee('IDX200')
             ->assertSee('Quick View')

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin\Settings;
 
+use App\Livewire\Concerns\DispatchesCollegeToasts;
+use App\Models\School;
 use App\Models\Setting;
 use App\Services\SchoolLicenceService;
 use App\Support\CollegeFlash;
-use App\Livewire\Concerns\DispatchesCollegeToasts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
@@ -21,6 +22,8 @@ class SystemPreferencesPage extends Component
     public string $external_grading_url = '';
 
     public bool $allow_student_self_registration = true;
+
+    public bool $accept_admissions = true;
 
     public bool $enable_email_notifications = true;
 
@@ -56,6 +59,7 @@ class SystemPreferencesPage extends Component
         $this->student_grading_redirect = (bool) ($settings['system_preferences.student_grading_redirect'] ?? false);
         $this->external_grading_url = (string) ($settings['system_preferences.external_grading_url'] ?? '');
         $this->allow_student_self_registration = (bool) ($settings['system_preferences.allow_student_self_registration'] ?? true);
+        $this->accept_admissions = (bool) (School::current()?->is_admit ?? true);
         $this->enable_email_notifications = (bool) ($settings['system_preferences.enable_email_notifications'] ?? true);
         $this->show_detailed_bill_breakdown = (bool) ($settings['system_preferences.show_detailed_bill_breakdown'] ?? false);
         $this->show_attendance_policy = (bool) ($settings['system_preferences.show_attendance_policy'] ?? true);
@@ -113,62 +117,62 @@ class SystemPreferencesPage extends Component
                 'val' => $this->student_grading_redirect ? '1' : '0',
                 'type' => 'boolean',
                 'desc' => 'Redirect students to external grading software',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'system_preferences.external_grading_url' => [
                 'val' => $this->student_grading_redirect ? trim($this->external_grading_url) : '',
                 'type' => 'string',
                 'desc' => 'External grading portal URL',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'system_preferences.allow_student_self_registration' => [
                 'val' => $this->allow_student_self_registration ? '1' : '0',
                 'type' => 'boolean',
                 'desc' => 'Allow student self-registration',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'system_preferences.enable_email_notifications' => [
                 'val' => $this->enable_email_notifications ? '1' : '0',
                 'type' => 'boolean',
                 'desc' => 'Enable system email alerts',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'system_preferences.show_detailed_bill_breakdown' => [
                 'val' => $this->show_detailed_bill_breakdown ? '1' : '0',
                 'type' => 'boolean',
                 'desc' => 'Show detailed itemized fee breakdown to students',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'system_preferences.show_attendance_policy' => [
                 'val' => $this->show_attendance_policy ? '1' : '0',
                 'type' => 'boolean',
                 'desc' => 'Show class attendance policy disclaimer to students',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'system_preferences.min_attendance_threshold' => [
                 'val' => (string) $this->min_attendance_threshold,
                 'type' => 'integer',
                 'desc' => 'Default minimum attendance percentage required for exams',
-                'cat' => 'system_preferences'
+                'cat' => 'system_preferences',
             ],
             'finance_settings.billing_cycle' => [
                 'val' => $this->finance_billing_cycle,
                 'type' => 'string',
                 'desc' => 'Academic fee billing frequency cycle',
-                'cat' => 'finance_settings'
+                'cat' => 'finance_settings',
             ],
             'memo_settings.department_isolation' => [
                 'val' => $this->memo_department_isolation ? '1' : '0',
                 'type' => 'boolean',
                 'desc' => 'Enforce strict departmental memo communication isolation',
-                'cat' => 'memo_settings'
+                'cat' => 'memo_settings',
             ],
             'leave_settings.approval_workflow' => [
                 'val' => $this->leave_approval_workflow,
                 'type' => 'string',
                 'desc' => 'Staff leave application review pathway strategy',
-                'cat' => 'leave_settings'
-            ]
+                'cat' => 'leave_settings',
+            ],
         ];
 
         foreach ($defs as $key => $meta) {
@@ -180,6 +184,13 @@ class SystemPreferencesPage extends Component
                 'description' => $meta['desc'],
                 'updated_by' => $userId,
             ])->save();
+        }
+
+        // Admissions open/closed lives on the school row (used by middleware).
+        $school = School::current();
+        if ($school !== null && (bool) $school->is_admit !== $this->accept_admissions) {
+            $school->forceFill(['is_admit' => $this->accept_admissions])->save();
+            School::forgetCurrentMemo();
         }
 
         CollegeFlash::forNextRequestToo('status', __('System preferences saved successfully.'));

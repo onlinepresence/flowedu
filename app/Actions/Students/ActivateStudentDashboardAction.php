@@ -30,6 +30,17 @@ final class ActivateStudentDashboardAction
             ]);
         }
 
+        // Imported students already hold their official index number: the
+        // review page confirms their details instead of re-issuing one.
+        if ($student->imported_at !== null) {
+            $student->forceFill([
+                'approved' => true,
+                'is_new' => false,
+            ])->save();
+
+            return;
+        }
+
         if (! $student->approved) {
             throw ValidationException::withMessages([
                 'activate' => [__('Your admission has not yet been approved. Please check at another time.')],

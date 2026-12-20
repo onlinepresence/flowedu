@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\PermissionsArray;
+use Database\Seeders\AdminSystemSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -25,8 +26,8 @@ class UserRole extends Model
     }
 
     /**
-     * Baseline roles (also used by {@see \Database\Seeders\AdminSystemSeeder}).
-     * Required so {@see \App\Models\Admin}'s `type` FK can point at `owner` when the first admin is created.
+     * Baseline roles (also used by {@see AdminSystemSeeder}).
+     * Required so {@see Admin}'s `type` FK can point at `owner` when the first admin is created.
      *
      * Runs on every admin request via EnsureAdminProfileComplete middleware, so it must be cheap:
      * single SELECT + save only when dirty. In-request guard skips repeat calls; reset per
@@ -52,7 +53,7 @@ class UserRole extends Model
                     'nav_students_medical', 'nav_students_discipline', 'nav_academic_faculty', 'nav_academic_department',
                     'nav_academic_program', 'nav_academic_sessions', 'nav_academic_timetable', 'nav_staff_home',
                     'nav_staff_non_teaching', 'nav_staff_assignments', 'nav_staff_roles', 'nav_teachers_list',
-                    'nav_teachers_assignments', 'nav_teachers_roles', 'nav_memos', 'create_memo', 'forward_memo', 'manage_file_uploads'
+                    'nav_teachers_assignments', 'nav_teachers_roles', 'nav_memos', 'create_memo', 'forward_memo', 'manage_file_uploads',
                 ],
             ],
             [
@@ -65,7 +66,7 @@ class UserRole extends Model
                     'nav_dashboard', 'nav_academic_faculty', 'nav_academic_department', 'nav_academic_program',
                     'nav_academic_sessions', 'nav_academic_timetable', 'nav_staff_home', 'nav_staff_non_teaching',
                     'nav_teachers_list', 'nav_teachers_assignments', 'nav_teachers_roles', 'nav_teachers_evaluations',
-                    'nav_teachers_materials', 'nav_teachers_announcements', 'nav_memos', 'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo', 'manage_file_uploads'
+                    'nav_teachers_materials', 'nav_teachers_announcements', 'nav_memos', 'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo', 'manage_file_uploads',
                 ],
             ],
             [
@@ -84,8 +85,8 @@ class UserRole extends Model
                     'nav_teachers_materials', 'nav_teachers_announcements', 'nav_finance_fees', 'nav_finance_payments',
                     'nav_finance_outstanding', 'nav_finance_scholarships', 'nav_finance_invoices', 'nav_reports_academic', 'nav_reports_payments',
                     'nav_reports_attendance', 'nav_settings_licence', 'nav_settings_roles', 'nav_settings_image_validation',
-                    'nav_settings_users', 'nav_settings_school', 'nav_settings_backup', 'nav_audit_logs', 'view_audit_logs', 'nav_tools_passport',
-                    'nav_memos', 'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo', 'view_all_memos', 'manage_file_uploads'
+                    'nav_settings_users', 'nav_settings_school', 'nav_settings_backup', 'nav_settings_sms', 'nav_audit_logs', 'view_audit_logs', 'nav_tools_passport',
+                    'nav_memos', 'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo', 'view_all_memos', 'manage_file_uploads',
                 ],
             ],
             [
@@ -101,7 +102,7 @@ class UserRole extends Model
                     'nav_grading_approve', 'nav_grading_transcripts', 'nav_staff_home', 'nav_staff_non_teaching',
                     'nav_staff_assignments', 'nav_staff_roles', 'nav_staff_leaves', 'view_staff_leaves', 'nav_teachers_list', 'nav_teachers_assignments',
                     'nav_teachers_roles', 'nav_teachers_evaluations', 'nav_teachers_materials', 'nav_teachers_announcements',
-                    'nav_reports_academic', 'nav_reports_attendance', 'nav_memos', 'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo', 'manage_file_uploads'
+                    'nav_reports_academic', 'nav_reports_attendance', 'nav_memos', 'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo', 'manage_file_uploads',
                 ],
             ],
             [
@@ -111,7 +112,7 @@ class UserRole extends Model
                 'permissions' => [
                     'view_dashboard_admin', 'view_financial_data', 'manage_financial_data', 'nav_dashboard',
                     'nav_finance_fees', 'nav_finance_payments', 'nav_finance_outstanding', 'nav_finance_scholarships',
-                    'nav_finance_invoices', 'nav_reports_payments', 'nav_memos', 'create_memo', 'forward_memo'
+                    'nav_finance_invoices', 'nav_reports_payments', 'nav_memos', 'create_memo', 'forward_memo',
                 ],
             ],
             [
@@ -121,7 +122,7 @@ class UserRole extends Model
                 'permissions' => [
                     'view_dashboard_admin', 'student_management', 'student_management_view', 'nav_dashboard',
                     'nav_students_index', 'nav_students_medical', 'nav_students_discipline', 'nav_memos',
-                    'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo'
+                    'create_memo', 'forward_memo', 'sign_memo', 'self_sign_memo',
                 ],
             ],
             [
@@ -129,7 +130,7 @@ class UserRole extends Model
                 'name' => 'librarian',
                 'display_name' => 'College Librarian',
                 'permissions' => [
-                    'view_dashboard_admin', 'nav_dashboard', 'nav_memos', 'create_memo', 'forward_memo'
+                    'view_dashboard_admin', 'nav_dashboard', 'nav_memos', 'create_memo', 'forward_memo',
                 ],
             ],
             [
@@ -141,7 +142,7 @@ class UserRole extends Model
                     'course_management_view', 'view_staff_leaves', 'nav_staff_leaves', 'nav_audit_logs', 'view_audit_logs',
                     'nav_dashboard', 'nav_finance_fees', 'nav_finance_payments', 'nav_finance_outstanding', 'nav_finance_scholarships',
                     'nav_reports_academic', 'nav_reports_payments', 'nav_reports_attendance', 'nav_memos',
-                    'create_memo', 'forward_memo'
+                    'create_memo', 'forward_memo',
                 ],
             ],
             [
@@ -149,7 +150,7 @@ class UserRole extends Model
                 'name' => 'secretary',
                 'display_name' => 'Secretary',
                 'permissions' => [
-                    'view_dashboard_admin', 'nav_dashboard', 'nav_memos', 'create_memo', 'forward_memo'
+                    'view_dashboard_admin', 'nav_dashboard', 'nav_memos', 'create_memo', 'forward_memo',
                 ],
             ],
             [
@@ -157,7 +158,7 @@ class UserRole extends Model
                 'name' => 'admissions_officer',
                 'display_name' => 'Admissions Officer',
                 'permissions' => [
-                    'view_dashboard_admin', 'approve_registrations', 'student_management_view', 'nav_dashboard', 'nav_students_index', 'nav_memos', 'create_memo'
+                    'view_dashboard_admin', 'approve_registrations', 'student_management_view', 'nav_dashboard', 'nav_students_index', 'nav_memos', 'create_memo',
                 ],
             ],
             [
@@ -165,7 +166,7 @@ class UserRole extends Model
                 'name' => 'exams_officer',
                 'display_name' => 'Examinations Officer',
                 'permissions' => [
-                    'view_dashboard_admin', 'student_management_view', 'course_management_view', 'nav_dashboard', 'nav_grading_points', 'nav_grading_enter', 'nav_grading_upload', 'nav_grading_approve', 'nav_grading_transcripts', 'nav_memos', 'create_memo'
+                    'view_dashboard_admin', 'student_management_view', 'course_management_view', 'nav_dashboard', 'nav_grading_points', 'nav_grading_enter', 'nav_grading_upload', 'nav_grading_approve', 'nav_grading_transcripts', 'nav_memos', 'create_memo',
                 ],
             ],
             [
@@ -173,7 +174,7 @@ class UserRole extends Model
                 'name' => 'quality_assurance_officer',
                 'display_name' => 'Quality Assurance Officer',
                 'permissions' => [
-                    'view_dashboard_admin', 'teacher_management_view', 'nav_dashboard', 'nav_teachers_evaluations', 'nav_teachers_materials', 'nav_memos', 'create_memo'
+                    'view_dashboard_admin', 'teacher_management_view', 'nav_dashboard', 'nav_teachers_evaluations', 'nav_teachers_materials', 'nav_memos', 'create_memo',
                 ],
             ],
             [
@@ -182,7 +183,7 @@ class UserRole extends Model
                 'display_name' => 'Human Resource Manager',
                 'permissions' => [
                     'view_dashboard_admin', 'teacher_management', 'teacher_management_view', 'manage_staff_leaves', 'view_staff_leaves', 'nav_staff_leaves',
-                    'nav_dashboard', 'nav_staff_home', 'nav_staff_non_teaching', 'nav_staff_assignments', 'nav_staff_roles', 'nav_teachers_list', 'nav_teachers_assignments', 'nav_teachers_roles', 'nav_memos', 'create_memo'
+                    'nav_dashboard', 'nav_staff_home', 'nav_staff_non_teaching', 'nav_staff_assignments', 'nav_staff_roles', 'nav_teachers_list', 'nav_teachers_assignments', 'nav_teachers_roles', 'nav_memos', 'create_memo',
                 ],
             ],
             [
@@ -190,7 +191,7 @@ class UserRole extends Model
                 'name' => 'accountant',
                 'display_name' => 'Accountant',
                 'permissions' => [
-                    'view_dashboard_admin', 'view_financial_data', 'manage_financial_data', 'nav_dashboard', 'nav_finance_fees', 'nav_finance_payments', 'nav_finance_outstanding', 'nav_finance_scholarships', 'nav_finance_invoices', 'nav_memos', 'create_memo'
+                    'view_dashboard_admin', 'view_financial_data', 'manage_financial_data', 'nav_dashboard', 'nav_finance_fees', 'nav_finance_payments', 'nav_finance_outstanding', 'nav_finance_scholarships', 'nav_finance_invoices', 'nav_memos', 'create_memo',
                 ],
             ],
             [
@@ -198,7 +199,7 @@ class UserRole extends Model
                 'name' => 'public_relations_officer',
                 'display_name' => 'Public Relations Officer',
                 'permissions' => [
-                    'view_dashboard_admin', 'nav_dashboard', 'nav_teachers_announcements', 'nav_memos', 'create_memo'
+                    'view_dashboard_admin', 'nav_dashboard', 'nav_teachers_announcements', 'nav_memos', 'create_memo',
                 ],
             ],
             [
@@ -206,7 +207,7 @@ class UserRole extends Model
                 'name' => 'procurement_officer',
                 'display_name' => 'Procurement Officer',
                 'permissions' => [
-                    'view_dashboard_admin', 'nav_dashboard', 'nav_memos', 'create_memo'
+                    'view_dashboard_admin', 'nav_dashboard', 'nav_memos', 'create_memo',
                 ],
             ],
         ];

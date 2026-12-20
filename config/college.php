@@ -185,6 +185,7 @@ return [
         'nav_settings_image_validation' => 'Nav: Image Validation',
         'nav_settings_users' => 'Nav: User Accounts',
         'nav_settings_preferences' => 'Nav: System Preferences',
+        'nav_settings_sms' => 'Nav: SMS & Notifications',
         'nav_settings_school' => 'Nav: School Profile',
         'nav_settings_backup' => 'Nav: Backup & Restore',
 

@@ -39,6 +39,10 @@ class UpdateStudentAdmissionRequest extends FormRequest
     {
         $userId = (int) $student->user_id;
 
+        // Imported students finish onboarding with data the school did not
+        // have at import time; missing ID/religion/address must not block them.
+        $lenient = $student->imported_at !== null && (bool) $student->is_new;
+
         return [
             'user_id' => ['required', 'integer', Rule::in([$userId])],
             'index_number' => ['required', 'string', 'max:64'],
@@ -48,10 +52,12 @@ class UpdateStudentAdmissionRequest extends FormRequest
             'date_of_birth' => ['required', 'date'],
             'nationality' => ['required', 'string', 'max:100'],
             'insurance_number' => ['nullable', 'numeric'],
-            'ghana_card' => ['required', 'string', new GhanaCardNumber, Rule::unique('students', 'ghana_card')->ignore($student->id)],
-            'contact_address' => ['required', 'string', 'max:2000'],
+            'ghana_card' => $lenient
+                ? ['nullable', 'string', new GhanaCardNumber, Rule::unique('students', 'ghana_card')->ignore($student->id)]
+                : ['required', 'string', new GhanaCardNumber, Rule::unique('students', 'ghana_card')->ignore($student->id)],
+            'contact_address' => $lenient ? ['nullable', 'string', 'max:2000'] : ['required', 'string', 'max:2000'],
             'phone_number' => ['required', 'string', new GhanaMobilePhone, Rule::unique('students', 'phone_number')->ignore($student->id)],
-            'religion' => ['required', 'string', 'max:255'],
+            'religion' => $lenient ? ['nullable', 'string', 'max:255'] : ['required', 'string', 'max:255'],
             'denomination' => ['nullable', 'string', 'max:100'],
             'disability_status' => ['nullable', 'string', Rule::in(['no', 'yes'])],
             'disability_type' => ['nullable', 'required_if:disability_status,yes', 'string', 'max:255'],

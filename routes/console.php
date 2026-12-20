@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\ControlPlane\LicenceEnrollmentService;
+use App\Services\DemoKeyVerifier;
 use App\Services\Maintenance\AutoPromotionService;
 use App\Services\Maintenance\EvaluationFormStatusService;
 use App\Services\Maintenance\SemesterActiveStatusService;
@@ -32,7 +34,7 @@ Schedule::call(fn () => app(AutoPromotionService::class)->run())
 | pending enrollment code (offline setup exit). No pending code (or no
 | school) = quiet no-op without touching the network.
 */
-Schedule::call(fn () => app(\App\Services\ControlPlane\LicenceEnrollmentService::class)->retryPending())
+Schedule::call(fn () => app(LicenceEnrollmentService::class)->retryPending())
     ->dailyAt('04:00')
     ->name('licence-retry-pending');
 
@@ -43,7 +45,7 @@ Schedule::call(fn () => app(\App\Services\ControlPlane\LicenceEnrollmentService:
 | the retry job; silent no-op when unlinked, provisional, or file-managed,
 | and silent info-logged deferral when offline.
 */
-Schedule::call(fn () => app(\App\Services\ControlPlane\LicenceEnrollmentService::class)->syncHeartbeat())
+Schedule::call(fn () => app(LicenceEnrollmentService::class)->syncHeartbeat())
     ->dailyAt('04:30')
     ->name('licence-heartbeat-sync');
 
@@ -54,7 +56,7 @@ Schedule::call(fn () => app(\App\Services\ControlPlane\LicenceEnrollmentService:
 | fresh). Offline copies keep working until expires_at; the call is a quiet
 | no-op when no demo key is held, live-linked, or not yet due.
 */
-Schedule::call(fn () => app(\App\Services\DemoKeyVerifier::class)->reverifyIfDue())
+Schedule::call(fn () => app(DemoKeyVerifier::class)->reverifyIfDue())
     ->dailyAt('05:00')
     ->name('demo-reverify-daily');
 
@@ -68,6 +70,15 @@ Schedule::command('queue:work database --stop-when-empty --tries=3')
     ->everyMinute()
     ->withoutOverlapping()
     ->name('queue-drain-minutely');
+
+/*
+| SMS housekeeping: prune the metadata-only SMS log past its retention window
+| and stale one-time credentials files.
+*/
+Schedule::command('sms:prune')
+    ->dailyAt('02:00')
+    ->withoutOverlapping()
+    ->name('sms-prune');
 
 /*
 | Single-connection demo refresh: registered monthly ONLY when APP_DEMO is true

@@ -13,6 +13,8 @@ use App\Models\ScholarshipRecipient;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\CollegeNotification;
+use App\Services\Sms\SmsNotifier;
+use App\Services\Sms\SmsRecipients;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -102,6 +104,12 @@ class StudentFeesIndexPage extends Component
                 route('admin.finance.fees', ['activeTab' => 'requests'])
             ));
         }
+
+        app(SmsNotifier::class)->sendMany(
+            'fee_breakdown_requested',
+            SmsRecipients::adminPhones(),
+            ['name' => (string) $student->user->name]
+        );
 
         $this->collegeToast(__('Request submitted successfully to the accounts office.'));
     }

@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Admin\BackupDownloadController;
 use App\Http\Controllers\Admin\PrintRecordController;
+use App\Http\Controllers\Admin\StudentImportCredentialsDownloadController;
+use App\Http\Controllers\Admin\StudentImportTemplateController;
+use App\Http\Controllers\Admin\TeacherImportTemplateController;
+use App\Http\Controllers\Admin\UserFileDownloadController;
 use App\Livewire\Admin\Academic\DepartmentIndex;
 use App\Livewire\Admin\Academic\FacultyIndex;
 use App\Livewire\Admin\Academic\ProgramClassesPage;
@@ -10,58 +14,65 @@ use App\Livewire\Admin\Academic\ProgramManagePage;
 use App\Livewire\Admin\Academic\SessionIndex;
 use App\Livewire\Admin\Academic\TimetableIndex;
 use App\Livewire\Admin\AdminDashboardPage;
+use App\Livewire\Admin\Audit\SystemAuditLogDetailPage;
+use App\Livewire\Admin\Audit\SystemAuditLogsPage;
+use App\Livewire\Admin\FileUploadsPage;
+use App\Livewire\Admin\Finance\AllowancesIndexPage;
 use App\Livewire\Admin\Finance\FeesIndex;
 use App\Livewire\Admin\Finance\FinanceOutstandingPage;
 use App\Livewire\Admin\Finance\FinancePaymentsPage;
-use App\Livewire\Admin\Finance\ScholarshipsIndexPage;
-use App\Livewire\Admin\Finance\AllowancesIndexPage;
 use App\Livewire\Admin\Finance\InvoicesIndexPage;
+use App\Livewire\Admin\Finance\ScholarshipsIndexPage;
 use App\Livewire\Admin\Grading\ApproveGradesPage;
 use App\Livewire\Admin\Grading\EnterGradesPage;
 use App\Livewire\Admin\Grading\GradePointsPage;
 use App\Livewire\Admin\Grading\TranscriptIndexPage;
 use App\Livewire\Admin\Grading\UploadGradesPage;
+use App\Livewire\Admin\Memos\MemoDetailPage;
+use App\Livewire\Admin\Memos\MemoIndexPage;
+use App\Livewire\Admin\Practicum\AdminPracticumAssignPage;
+use App\Livewire\Admin\Practicum\AdminPracticumReportPage;
 use App\Livewire\Admin\Reports\AcademicReportPage;
 use App\Livewire\Admin\Reports\AttendanceReportPage;
-use App\Livewire\Admin\Reports\PaymentReportPage;
 use App\Livewire\Admin\Reports\EnrollmentReportPage;
+use App\Livewire\Admin\Reports\PaymentReportPage;
 use App\Livewire\Admin\Reports\WelfareReportPage;
 use App\Livewire\Admin\Settings\BackupIndex;
 use App\Livewire\Admin\Settings\ImageValidationPage;
 use App\Livewire\Admin\Settings\LicenceSettingsPage;
 use App\Livewire\Admin\Settings\SchoolProfileForm;
 use App\Livewire\Admin\Settings\SettingsUserRolesPage;
-use App\Livewire\Admin\Settings\UsersIndexPage;
+use App\Livewire\Admin\Settings\SmsSettingsPage;
 use App\Livewire\Admin\Settings\SystemPreferencesPage;
-use App\Livewire\Admin\Audit\SystemAuditLogDetailPage;
-use App\Livewire\Admin\Memos\MemoIndexPage;
-use App\Livewire\Admin\Memos\MemoDetailPage;
+use App\Livewire\Admin\Settings\UsersIndexPage;
 use App\Livewire\Admin\Setup\AdminSetupPersonalPage;
 use App\Livewire\Admin\Setup\SetupActivatePage;
 use App\Livewire\Admin\Setup\SetupDepartmentPage;
 use App\Livewire\Admin\Setup\SetupHallPage;
 use App\Livewire\Admin\Setup\SetupLicenceForm;
 use App\Livewire\Admin\Setup\SetupProgramPage;
-use App\Livewire\Admin\Staff\AnnouncementsStaffPage;
 use App\Livewire\Admin\Staff\AdministratorsListPage;
+use App\Livewire\Admin\Staff\AnnouncementsStaffPage;
 use App\Livewire\Admin\Staff\CourseMaterialsPage;
 use App\Livewire\Admin\Staff\EvaluationIndexPage;
 use App\Livewire\Admin\Staff\EvaluationManagePage;
 use App\Livewire\Admin\Staff\EvaluationPreviewPage;
 use App\Livewire\Admin\Staff\InstitutionRolesPage;
 use App\Livewire\Admin\Staff\StaffHomePage;
+use App\Livewire\Admin\Staff\StaffLeavesPage;
 use App\Livewire\Admin\Staff\TeacherAssignmentsPage;
 use App\Livewire\Admin\Staff\TeacherListPage;
 use App\Livewire\Admin\Staff\TeacherRoleListPage;
-use App\Livewire\Admin\Staff\StaffLeavesPage;
 use App\Livewire\Admin\Students\ApproveStudentPage;
 use App\Livewire\Admin\Students\DisciplineRecordsPage;
 use App\Livewire\Admin\Students\GraduationIndexPage;
+use App\Livewire\Admin\Students\JobsIndexPage;
 use App\Livewire\Admin\Students\MedicalRecordsPage;
 use App\Livewire\Admin\Students\PromotionIndexPage;
+use App\Livewire\Admin\Students\StudentImportPage;
 use App\Livewire\Admin\Students\StudentIndex;
 use App\Livewire\Admin\Students\StudentShowPage;
-use App\Livewire\Admin\Students\JobsIndexPage;
+use App\Livewire\Admin\Tools\EmailComposerPage;
 use App\Livewire\Admin\Tools\PassportValidatorPage;
 use Illuminate\Support\Facades\Route;
 
@@ -101,16 +112,19 @@ Route::middleware($adminApp)->prefix('admin')->group(function () {
     Route::get('approve-student/{index_number}/{guardian}/{id}', ApproveStudentPage::class)->name('admin.approve-student');
     Route::get('students/print/{index_number}', [PrintRecordController::class, 'student'])->name('admin.students.print');
     Route::get('students', StudentIndex::class)->name('admin.students.index');
+    Route::get('students/import', StudentImportPage::class)->name('admin.students.import');
+    Route::get('students/import-template', [StudentImportTemplateController::class, 'download'])->name('admin.students.import-template');
+    Route::get('students/import/credentials/{token}', StudentImportCredentialsDownloadController::class)->name('admin.students.import.credentials');
     Route::get('students/jobs', JobsIndexPage::class)->name('admin.students.jobs');
     Route::get('students/{index_number}/view', StudentShowPage::class)->name('admin.students.show');
     Route::get('profile', AdminSetupPersonalPage::class)->name('admin.profile');
-    Route::get('file-uploads', \App\Livewire\Admin\FileUploadsPage::class)
+    Route::get('file-uploads', FileUploadsPage::class)
         ->name('admin.file-uploads')
         ->middleware('can:admin.manage_file_uploads');
-    Route::get('file-uploads/{file}/download', \App\Http\Controllers\Admin\UserFileDownloadController::class)
+    Route::get('file-uploads/{file}/download', UserFileDownloadController::class)
         ->name('admin.file-uploads.download')
         ->middleware('can:admin.manage_file_uploads');
-    Route::get('audit-logs', \App\Livewire\Admin\Audit\SystemAuditLogsPage::class)
+    Route::get('audit-logs', SystemAuditLogsPage::class)
         ->middleware('college.licence:system_admin')
         ->name('admin.audit-logs');
     Route::get('audit-logs/{uuid}', SystemAuditLogDetailPage::class)
@@ -128,7 +142,7 @@ Route::middleware($adminApp)->prefix('admin/staff')->group(function () {
     Route::middleware(['college.licence:staff_hr'])->group(function () {
         Route::get('/', StaffHomePage::class)->name('admin.staff.index');
         Route::get('teachers', TeacherListPage::class)->name('admin.staff.teachers');
-        Route::get('teachers/import-template', [App\Http\Controllers\Admin\TeacherImportTemplateController::class, 'download'])->name('admin.staff.teachers.import-template');
+        Route::get('teachers/import-template', [TeacherImportTemplateController::class, 'download'])->name('admin.staff.teachers.import-template');
         Route::get('administrators', AdministratorsListPage::class)->name('admin.staff.administrators');
         Route::get('teacher-assignments', TeacherAssignmentsPage::class)->name('admin.staff.teacher-assignments');
         Route::get('teacher-roles', TeacherRoleListPage::class)->name('admin.staff.teacher-roles');
@@ -180,6 +194,8 @@ Route::middleware($adminApp)->prefix('admin/settings')->group(function () {
         ->name('admin.settings.backup.download');
     Route::get('system-preferences', SystemPreferencesPage::class)
         ->name('admin.settings.system-preferences');
+    Route::get('sms', SmsSettingsPage::class)
+        ->name('admin.settings.sms');
     Route::get('licence', LicenceSettingsPage::class)->name('admin.settings.licence');
 });
 
@@ -216,7 +232,7 @@ Route::middleware([...$adminApp, 'college.licence:system_admin'])->prefix('tools
 // Email composer is infrastructure, not a licensed module: owner/system
 // admin only + only when outbound mail is configured (guarded in-page).
 Route::middleware($adminApp)->prefix('tools')->group(function () {
-    Route::get('email', \App\Livewire\Admin\Tools\EmailComposerPage::class)->name('tools.email');
+    Route::get('email', EmailComposerPage::class)->name('tools.email');
 });
 
 Route::middleware([...$adminApp, 'college.licence:memos'])->prefix('admin/memos')->group(function () {
@@ -225,6 +241,6 @@ Route::middleware([...$adminApp, 'college.licence:memos'])->prefix('admin/memos'
 });
 
 Route::middleware([...$adminApp, 'college.licence:practicum'])->prefix('admin/practicum')->group(function () {
-    Route::get('assign', \App\Livewire\Admin\Practicum\AdminPracticumAssignPage::class)->name('admin.practicum.assign');
-    Route::get('reports', \App\Livewire\Admin\Practicum\AdminPracticumReportPage::class)->name('admin.practicum.reports');
+    Route::get('assign', AdminPracticumAssignPage::class)->name('admin.practicum.assign');
+    Route::get('reports', AdminPracticumReportPage::class)->name('admin.practicum.reports');
 });

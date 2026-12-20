@@ -137,6 +137,30 @@
                     </div>
                 </div>
 
+                <!-- Preference Card 2b: Admissions open -->
+                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition duration-205">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
+                                    <i class="fa-solid fa-door-open"></i>
+                                </span>
+                                <h3 class="text-sm font-bold text-gray-900 dark:text-white">{{ __('Accept Admission Applications') }}</h3>
+                            </div>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed max-w-2xl">
+                                {{ __('When closed, the public register button is hidden and new self-registrations are refused. Admin bulk imports are unaffected.') }}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center shrink-0">
+                            <label class="relative inline-flex cursor-pointer items-center">
+                                <input type="checkbox" wire:model="accept_admissions" id="accept_admissions" class="peer sr-only">
+                                <div class="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-purple-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none dark:bg-gray-700"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Preference Card 3: System Email Notifications -->
                 <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 transition duration-205">
                     <div class="flex items-center justify-between gap-4">

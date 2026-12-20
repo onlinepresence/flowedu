@@ -11,8 +11,15 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
+/**
+ * Review page: the student sees everything on file, confirms, and activates.
+ * Imported students are confirmed and let in; self-registered students must
+ * already be approved by the school.
+ */
 class StudentSetupStatusPage extends Component
 {
+    public bool $confirmDetails = false;
+
     public function mount(): void
     {
         /** @var User $user */
@@ -38,6 +45,12 @@ class StudentSetupStatusPage extends Component
             return;
         }
 
+        if ($student->imported_at !== null && ! $this->confirmDetails) {
+            $this->addError('activate', __('Please confirm that your details are correct first.'));
+
+            return;
+        }
+
         try {
             $action->execute($student);
         } catch (ValidationException $e) {
@@ -54,9 +67,12 @@ class StudentSetupStatusPage extends Component
     {
         /** @var Student|null $student */
         $student = auth()->user()->student;
+        $student?->loadMissing(['program.department', 'department', 'hall', 'parentGuardians', 'user']);
 
         return view('livewire.student.student-setup-status-page', [
             'student' => $student,
-        ])->layout('components.layouts.student', ['title' => __('Admission status')]);
+            'guardianComplete' => $student?->parentGuardians->isNotEmpty() ?? false,
+            'isImported' => $student?->imported_at !== null,
+        ])->layout('components.layouts.student', ['title' => __('Review your details')]);
     }
 }

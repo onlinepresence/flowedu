@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Livewire\Admin\Settings;
 
+use App\Jobs\SendCollegeNotificationMailJob;
 use App\Livewire\Concerns\DispatchesCollegeToasts;
 use App\Models\User;
 use App\Services\AdminImpersonationService;
-use Illuminate\Auth\Access\AuthorizationException;
+use App\Services\Sms\SmsNotifier;
+use App\Services\Sms\SmsRecipients;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class UsersIndexPage extends Component
 {
@@ -25,7 +26,6 @@ class UsersIndexPage extends Component
     use WithPagination;
 
     public string $search = '';
-
 
     public ?int $editingUserId = null;
 
@@ -244,7 +244,7 @@ class UsersIndexPage extends Component
 
         // Reset the password directly to Password@1; the owner must pick
         // their own secret next login (flag set, never cleared here).
-        $user->password = \Illuminate\Support\Facades\Hash::make('Password@1');
+        $user->password = Hash::make('Password@1');
         $user->must_change_password = true;
         $user->save();
 
@@ -252,13 +252,19 @@ class UsersIndexPage extends Component
         if ($email !== null && trim($email) !== '') {
             // Send notification email (disabled in Demo mode)
             if (! config('college.demo_mode')) {
-                dispatch(new \App\Jobs\SendCollegeNotificationMailJob(
+                dispatch(new SendCollegeNotificationMailJob(
                     $email,
                     __('Your Password Has Been Reset'),
-                    '<p>' . __('Your password has been reset by an administrator.') . '</p><p>' . __('Your new temporary password is:') . ' <strong>Password@1</strong></p><p>' . __('Please log in and change your password immediately.') . '</p>'
+                    '<p>'.__('Your password has been reset by an administrator.').'</p><p>'.__('Your new temporary password is:').' <strong>Password@1</strong></p><p>'.__('Please log in and change your password immediately.').'</p>'
                 ));
             }
         }
+
+        app(SmsNotifier::class)->send(
+            'password_reset',
+            SmsRecipients::forUser($user),
+            ['url' => route('login')]
+        );
 
         $this->collegeToast(__('Password has been reset to Password@1 successfully.'));
     }
@@ -288,6 +294,12 @@ class UsersIndexPage extends Component
         Gate::authorize('toggleActiveForUserSettings', $user);
 
         $user->update(['active' => ! $user->active]);
+
+        app(SmsNotifier::class)->send(
+            'account_status',
+            SmsRecipients::forUser($user),
+            ['status' => $user->active ? __('unlocked') : __('locked')]
+        );
 
         $this->collegeToast(
             $user->active

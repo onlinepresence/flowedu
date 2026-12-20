@@ -31,6 +31,7 @@ class FilepondController extends Controller
             'teacher_course_material' => ['required', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xlsx,xls,txt,zip', 'max:15360'],
             'backup_upload' => ['required', 'file', 'max:51200'],
             'teacher_import' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:5120'],
+            'student_import' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:5120'],
             'results_upload' => ['required', 'file', 'mimes:csv,txt,xlsx,xls', 'max:10240'],
             'teacher_attendance_sheet' => ['required', 'file', 'mimes:csv,txt,xlsx,xls,pdf', 'max:10240'],
             default => ['required', 'file', 'max:12288'],

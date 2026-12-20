@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class Student extends Model
 {
@@ -17,7 +19,38 @@ class Student extends Model
         'approved' => 'boolean',
         'rejected' => 'boolean',
         'rejected_at' => 'datetime',
+        'imported_at' => 'datetime',
     ];
+
+    public function isImported(): bool
+    {
+        return $this->imported_at !== null;
+    }
+
+    /**
+     * Active students for communication: approved, not graduated/rejected,
+     * activated, active account, and not currently suspended (an open
+     * disciplinary record: not returned, return date null or in the future).
+     */
+    public function scopeCommunicationActive(Builder $query): Builder
+    {
+        return $query
+            ->where('approved', true)
+            ->where('graduated', false)
+            ->where('rejected', false)
+            ->where('is_new', false)
+            ->whereHas('user', fn (Builder $q) => $q->where('active', true))
+            ->whereNotExists(function ($sub): void {
+                $sub->select(DB::raw(1))
+                    ->from('disciplinary_records')
+                    ->whereColumn('disciplinary_records.index_number', 'students.index_number')
+                    ->where('disciplinary_records.return_status', false)
+                    ->where(function ($w): void {
+                        $w->whereNull('disciplinary_records.return_date')
+                            ->orWhereDate('disciplinary_records.return_date', '>=', now()->toDateString());
+                    });
+            });
+    }
 
     public function user(): BelongsTo
     {

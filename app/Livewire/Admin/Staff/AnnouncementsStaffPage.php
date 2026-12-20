@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Admin\Staff;
 
 use App\Livewire\Concerns\DispatchesCollegeToasts;
-use App\Models\Course;
 use App\Models\Announcement;
+use App\Models\Course;
+use App\Services\Sms\SmsNotifier;
+use App\Services\Sms\SmsRecipients;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -85,6 +87,12 @@ class AnnouncementsStaffPage extends Component
             'rejection_reason' => null,
         ])->save();
 
+        app(SmsNotifier::class)->sendMany(
+            'announcement_published',
+            SmsRecipients::broadcastStudentPhones(),
+            ['url' => route('login')]
+        );
+
         $this->closeReviewModal();
         $this->collegeToast(__('Announcement approved successfully.'));
     }
@@ -144,15 +152,15 @@ class AnnouncementsStaffPage extends Component
             $query->where(function ($q): void {
                 $term = '%'.$this->search.'%';
                 $q->where('title', 'like', $term)
-                  ->orWhere('body', 'like', $term)
-                  ->orWhereHas('course', function ($cq) use ($term): void {
-                      $cq->where('code', 'like', $term)
-                        ->orWhere('name', 'like', $term);
-                  })
-                  ->orWhereHas('teacher', function ($tq) use ($term): void {
-                      $tq->where('lastname', 'like', $term)
-                        ->orWhere('othernames', 'like', $term);
-                  });
+                    ->orWhere('body', 'like', $term)
+                    ->orWhereHas('course', function ($cq) use ($term): void {
+                        $cq->where('code', 'like', $term)
+                            ->orWhere('name', 'like', $term);
+                    })
+                    ->orWhereHas('teacher', function ($tq) use ($term): void {
+                        $tq->where('lastname', 'like', $term)
+                            ->orWhere('othernames', 'like', $term);
+                    });
             });
         }
 
