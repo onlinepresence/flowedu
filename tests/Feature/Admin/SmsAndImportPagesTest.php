@@ -42,6 +42,17 @@ class SmsAndImportPagesTest extends TestCase
             ->assertDispatched('close-modal');
     }
 
+    public function test_sending_rule_fields_toggle_client_side_without_saving(): void
+    {
+        $owner = $this->actingOwnerAdmin();
+
+        Livewire::actingAs($owner)
+            ->test(SmsSettingsPage::class)
+            ->assertSeeHtml('x-data="{ smsOn: false }"')
+            ->assertSeeHtml('x-bind:disabled="! smsOn"')
+            ->assertSeeHtml('x-on:change="smsOn = $event.target.checked"');
+    }
+
     public function test_event_toggles_bind_to_their_own_event_not_a_shared_position(): void
     {
         $owner = $this->actingOwnerAdmin();
