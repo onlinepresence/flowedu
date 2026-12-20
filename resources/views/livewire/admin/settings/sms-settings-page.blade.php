@@ -96,7 +96,7 @@
                 </div>
                 <div>
                     <x-input-label for="testMessage" :value="__('Message')" />
-                    <x-text-input wire:model="testMessage" id="testMessage" type="text" class="mt-1 block w-full text-sm" />
+                    <x-textarea-input wire:model.live.debounce.300ms="testMessage" id="testMessage" rows="3" class="mt-1 block w-full text-sm"></x-textarea-input>
                     <x-input-error :messages="$errors->get('testMessage')" class="mt-1" />
                     @php($testCount = \App\Services\Sms\SmsSegments::count($testMessage))
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ $testCount['length'] }} {{ __('chars') }} · {{ $testCount['segments'] }} {{ __('credit(s)') }}</p>
