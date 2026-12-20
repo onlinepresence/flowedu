@@ -63,20 +63,20 @@
                     <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('SMS is only sent when this is on and the event below is enabled.') }}</p>
                 </div>
                 <label class="relative inline-flex cursor-pointer items-center">
-                    <input type="checkbox" wire:model="enabled" class="peer sr-only">
+                    <input type="checkbox" wire:model.live="enabled" class="peer sr-only">
                     <div class="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-purple-600 peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-gray-700"></div>
                 </label>
             </div>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                     <x-input-label for="dailyCap" :value="__('Daily credit cap')" />
-                    <x-text-input wire:model="dailyCap" id="dailyCap" type="number" min="0" class="mt-1 block w-full text-sm" />
+                    <x-text-input wire:model="dailyCap" id="dailyCap" type="number" min="0" class="mt-1 block w-full text-sm disabled:opacity-60" @disabled(! $enabled) />
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('0 means unlimited. Applies across all events.') }}</p>
                     <x-input-error :messages="$errors->get('dailyCap')" class="mt-1" />
                 </div>
                 <div>
                     <x-input-label for="logRetentionDays" :value="__('Log retention (days)')" />
-                    <x-text-input wire:model="logRetentionDays" id="logRetentionDays" type="number" min="1" max="365" class="mt-1 block w-full text-sm" />
+                    <x-text-input wire:model="logRetentionDays" id="logRetentionDays" type="number" min="1" max="365" class="mt-1 block w-full text-sm disabled:opacity-60" @disabled(! $enabled) />
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Metadata-only SMS log; pruned daily.') }}</p>
                     <x-input-error :messages="$errors->get('logRetentionDays')" class="mt-1" />
                 </div>
