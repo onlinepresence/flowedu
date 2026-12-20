@@ -28,6 +28,20 @@ class SmsAndImportPagesTest extends TestCase
             ->assertSee('mNotify connection');
     }
 
+    public function test_setup_modal_opens_and_closes(): void
+    {
+        $owner = $this->actingOwnerAdmin();
+
+        Livewire::actingAs($owner)
+            ->test(SmsSettingsPage::class)
+            ->call('openSetup')
+            ->assertSet('showSetup', true)
+            ->assertDispatched('open-modal')
+            ->call('closeSetup')
+            ->assertSet('showSetup', false)
+            ->assertDispatched('close-modal');
+    }
+
     public function test_owner_can_open_student_import_page(): void
     {
         $owner = $this->actingOwnerAdmin();

@@ -95,11 +95,13 @@ class SmsSettingsPage extends Component
         $this->baseUrl = (string) $settings->get('sms.base_url', '');
         $this->allowUnverifiedSave = false;
         $this->showSetup = true;
+        $this->dispatch('open-modal', 'sms-setup');
     }
 
     public function closeSetup(): void
     {
         $this->showSetup = false;
+        $this->dispatch('close-modal', 'sms-setup');
     }
 
     public function refreshBalance(): void
@@ -178,6 +180,7 @@ class SmsSettingsPage extends Component
         Cache::forget('sms:balance');
 
         $this->showSetup = false;
+        $this->dispatch('close-modal', 'sms-setup');
         $this->apiKey = '';
         $this->loadSettings($settings);
         $this->refreshBalance();
@@ -235,6 +238,13 @@ class SmsSettingsPage extends Component
 
         $this->testSent = false;
         $this->testResult = '';
+
+        if ((bool) config('college.demo_mode', false)) {
+            $this->testSent = true;
+            $this->testResult = __('SMS sending is disabled in demo mode.');
+
+            return;
+        }
 
         if (! $settings->isConfigured()) {
             $this->addError('testPhone', __('Add your mNotify credentials first.'));
